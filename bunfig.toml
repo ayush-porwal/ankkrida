@@ -1,0 +1,5 @@
+[install]
+# Use Bun's default settings for workspace
+
+[install.scopes]
+# Optional: Configure private registry scopes if needed

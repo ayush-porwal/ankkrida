@@ -1,0 +1,99 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  name      String
+  avatarUrl String?  @map("avatar_url")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  hostedSessions Session[]     @relation("SessionHost")
+  participants   Participant[]
+
+  @@map("users")
+}
+
+model Session {
+  id              String   @id @default(uuid())
+  name            String
+  hostId          String   @map("host_id")
+  status          String   @default("waiting") // waiting, voting, revealed
+  currentTicketId String?  @map("current_ticket_id")
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  host         User          @relation("SessionHost", fields: [hostId], references: [id], onDelete: Cascade)
+  participants Participant[]
+  tickets      Ticket[]
+
+  @@index([hostId])
+  @@map("sessions")
+}
+
+model Participant {
+  id        String   @id @default(uuid())
+  sessionId String   @map("session_id")
+  userId    String   @map("user_id")
+  role      String   @default("voter") // host, voter, observer
+  isOnline  Boolean  @default(true) @map("is_online")
+  joinedAt  DateTime @default(now()) @map("joined_at")
+
+  // Relations
+  session Session @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  votes   Vote[]
+
+  @@unique([sessionId, userId])
+  @@index([sessionId])
+  @@index([userId])
+  @@map("participants")
+}
+
+model Ticket {
+  id            String   @id @default(uuid())
+  sessionId     String   @map("session_id")
+  title         String
+  description   String?
+  jiraKey       String?  @map("jira_key")
+  jiraUrl       String?  @map("jira_url")
+  status        String   @default("pending") // pending, voting, completed, skipped
+  finalEstimate Float?   @map("final_estimate")
+  order         Int
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  session Session @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  votes   Vote[]
+
+  @@index([sessionId])
+  @@index([status])
+  @@map("tickets")
+}
+
+model Vote {
+  id            String   @id @default(uuid())
+  ticketId      String   @map("ticket_id")
+  participantId String   @map("participant_id")
+  value         String // Store as string to support numbers and special values
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  // Relations
+  ticket      Ticket      @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  participant Participant @relation(fields: [participantId], references: [id], onDelete: Cascade)
+
+  @@unique([ticketId, participantId])
+  @@index([ticketId])
+  @@index([participantId])
+  @@map("votes")
+}

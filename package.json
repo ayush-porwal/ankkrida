@@ -1,0 +1,29 @@
+{
+  "name": "ankkrida",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "bun run --filter './apps/*' dev",
+    "dev:web": "bun run --filter './apps/web' dev",
+    "dev:server": "bun run --filter './apps/server' dev",
+    "build": "bun run --filter './apps/*' build",
+    "build:web": "bun run --filter './apps/web' build",
+    "build:server": "bun run --filter './apps/server' build",
+    "db:generate": "bun run --filter './apps/server' db:generate",
+    "db:migrate": "bun run --filter './apps/server' db:migrate",
+    "db:studio": "bun run --filter './apps/server' db:studio",
+    "db:push": "bun run --filter './apps/server' db:push",
+    "db:seed": "bun run --filter './apps/server' db:seed",
+    "typecheck": "bun run --filter './apps/*' typecheck",
+    "lint": "bun run --filter './apps/*' lint",
+    "clean": "rm -rf node_modules apps/*/node_modules packages/*/node_modules apps/*/.next apps/*/dist"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "typescript": "^5.7.2"
+  }
+}
